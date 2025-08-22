@@ -68,6 +68,12 @@ function ProductList() {
     }
   };
 
+  // Logout function
+  const handleLogout = () => {
+    sessionStorage.removeItem("token"); // remove token
+    router.push("auth/login");          // redirect to login
+  };
+
   //pagination
   const totalPage = Math.ceil(products.length / productPerPage);
   const indexOfLastProduct = currentPage * productPerPage;
@@ -85,17 +91,17 @@ function ProductList() {
 
   return (
     <div className="min-h-screen bg-gray-300">
-      {/* Header */}
-      <div className="bg-gray-800 text-white py-2 px-6 text-xl  text-center">
-        <h1 className="font-semibold text-white flex justify-center items-center">Product Management App</h1>
-        <div className="flex justify-end items-center ">
-            <button
-              className="bg-red-500 text-white px-3 py-2 rounded "
-              >
-              Logout
-            </button>
-        </div>
-      </div>
+      <div className="bg-gray-800 text-white py-4 px-6 text-xl flex items-center justify-between">
+        {/* Title in the middle */}
+        <h1 className="font-semibold text-center flex-1">Product Management App</h1>
+
+        {/* Button at the end */}
+        <button 
+        onClick={handleLogout}
+        className="bg-red-500 text-white px-3 py-1 rounded">
+          Logout
+        </button>
+    </div>
 
       <div className="container mx-auto p-6">
         {/* Title + Add Button */}
@@ -105,11 +111,11 @@ function ProductList() {
             <Link href="/products/add">
               <button className="bg-blue-600 text-white px-4 py-2 rounded mr-4">Add Product</button>
             </Link>
-             <button
+             {/* <button
               className="bg-red-500 text-white px-3 py-2 rounded items-end"
               >
               Logout
-            </button>
+            </button> */}
           </div>
           
         </div>

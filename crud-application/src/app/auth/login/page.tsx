@@ -5,12 +5,14 @@ import { useRouter } from "next/navigation";
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [emailError, setEmailError] = useState("");
+  const [passError, setPassError] = useState("");
   const router = useRouter();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError("");
+    setEmailError("");
+    setPassError("");
 
     try {
       const res = await fetch("http://localhost:3001/auth/login", {
@@ -19,13 +21,30 @@ export default function LoginPage() {
         body: JSON.stringify({ email, password }),
       });
 
-      if (!res.ok) throw new Error("Invalid email or password");
+       if (!res.ok) {
+        // ✅ Example handling based on backend response
+        if (res.status === 401) {
+          const errData = await res.json();
+          if (errData.message === "Invalid email") {
+            setEmailError("Invalid email");
+          } else if (errData.message === "Incorrect password") {
+            setPassError("Password is not correct");
+          } else {
+            setPassError("Login failed");
+          }
+        } else {
+          throw new Error("Login failed");
+        }
+        return;
+      }
 
+      
       const data = await res.json();
-      sessionStorage.setItem("token", data.access_token); // store token
-      router.push("/products"); // go to products page
-    } catch (err: any) {
-      setError(err.message);
+      sessionStorage.setItem("token", data.access_token);
+      router.push("/products");
+    } catch (err) {
+      console.error(err);
+      setPassError("Something went wrong");
     }
   };
 
@@ -35,9 +54,8 @@ export default function LoginPage() {
         onSubmit={handleLogin}
         className="bg-white p-6 rounded-2xl shadow-md md:w-1/3 w-96 h-80"
       >
-        <h2 className="text-2xl font-bold mb-6 ">Login</h2>
-        {error && <p className="text-red-500">{error}</p>}
-
+        <h2 className="text-2xl font-bold mb-6 text-black ">Login</h2>
+        
         <input
           type="email"
           placeholder="Email"
@@ -45,7 +63,7 @@ export default function LoginPage() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
         />
-
+        {emailError && <p className="text-red-500 text-sm mb-3">{emailError}</p>}
         <input
           type="password"
           placeholder="Password"
@@ -53,6 +71,9 @@ export default function LoginPage() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
+        {passError && (
+          <p className="text-red-500 text-sm mb-3">{passError}</p>
+        )}
 
         <button
           type="submit"
